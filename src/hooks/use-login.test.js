@@ -1,8 +1,6 @@
 import { login, useToken } from './use-login';
 import { renderHook } from '@testing-library/react';
-import axios from 'axios';
-
-jest.mock('axios');
+const response = (text, ok = true) => ({ ok, status: ok ? 200 : 500, text: async () => text });
 
 describe('use-auth tests', () => {
   afterEach(() => {
@@ -11,7 +9,7 @@ describe('use-auth tests', () => {
 
   it('should login', async () => {
     const tokenMock = 'token-content';
-    axios.post.mockResolvedValueOnce({ data: tokenMock });
+    global.fetch = jest.fn().mockResolvedValueOnce(response(tokenMock));
 
     const result = await login('user', 'pass');
 
@@ -20,7 +18,7 @@ describe('use-auth tests', () => {
   });
 
   it('should not login', async () => {
-    axios.post.mockResolvedValueOnce({ data: null });
+    global.fetch = jest.fn().mockResolvedValueOnce(response(''));
 
     const result = await login();
 
@@ -29,7 +27,7 @@ describe('use-auth tests', () => {
   });
 
   it('should not login when endpoint fails', async () => {
-    axios.post.mockRejectedValueOnce(new Error('test error'));
+    global.fetch = jest.fn().mockRejectedValueOnce(new Error('test error'));
 
     const result = await login();
 

@@ -1,16 +1,14 @@
-import axios from 'axios';
-
 import { useUpdateData, useAddData } from './use-update-data';
 import { ADD_FILE, UPDATE_FILE, LOCAL_SERVER } from '../constants';
 
-jest.mock('axios');
+const response = (text) => ({ ok: true, status: 200, text: async () => text });
 
 describe('use-update-data', () => {
   beforeAll(() => localStorage.setItem('token', 'test-value'));
   afterAll(() => localStorage.clear());
 
   it('should update data without images', async () => {
-    axios.post.mockResolvedValueOnce({ data: 'test update' });
+    global.fetch = jest.fn().mockResolvedValueOnce(response('test update'));
     const updateParams = {
       category: 'books',
       productName: 'notebook-caption',
@@ -22,14 +20,11 @@ describe('use-update-data', () => {
     const data = await useUpdateData(updateParams);
     expect(data).toBe('test update');
 
-    expect(axios.post).toHaveBeenCalledWith(LOCAL_SERVER + UPDATE_FILE, {
-      key: 'test-value',
-      ...updateParams
-    });
+    expect(global.fetch).toHaveBeenCalledWith(LOCAL_SERVER + UPDATE_FILE, expect.objectContaining({ method: 'POST', body: JSON.stringify({ key: 'test-value', ...updateParams }) }));
   });
 
   it('should update data', async () => {
-    axios.post.mockResolvedValueOnce({ data: 'test update' });
+    global.fetch = jest.fn().mockResolvedValueOnce(response('test update'));
     const updateParams = {
       category: 'jewery',
       productName: 'earings-ethno',
@@ -41,10 +36,7 @@ describe('use-update-data', () => {
     const data = await useUpdateData(updateParams);
     expect(data).toBe('test update');
 
-    expect(axios.post).toHaveBeenCalledWith(LOCAL_SERVER + UPDATE_FILE, {
-      key: 'test-value',
-      ...updateParams
-    });
+    expect(global.fetch).toHaveBeenCalledWith(LOCAL_SERVER + UPDATE_FILE, expect.objectContaining({ method: 'POST', body: JSON.stringify({ key: 'test-value', ...updateParams }) }));
   });
 });
 
@@ -53,7 +45,7 @@ describe('use-add-data', () => {
   afterAll(() => localStorage.clear());
 
   it('should add data', async () => {
-    axios.post.mockResolvedValueOnce({ data: 'test add' });
+    global.fetch = jest.fn().mockResolvedValueOnce(response('test add'));
     const addParams = {
       category: 'books',
       newProductName: 'test-product',
@@ -63,9 +55,6 @@ describe('use-add-data', () => {
     const data = await useAddData(addParams);
     expect(data).toBe('test add');
 
-    expect(axios.post).toHaveBeenCalledWith(LOCAL_SERVER + ADD_FILE, {
-      key: 'test-value',
-      ...addParams
-    });
+    expect(global.fetch).toHaveBeenCalledWith(LOCAL_SERVER + ADD_FILE, expect.objectContaining({ method: 'POST', body: JSON.stringify({ key: 'test-value', ...addParams }) }));
   });
 });

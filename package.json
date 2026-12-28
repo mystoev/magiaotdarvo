@@ -22,7 +22,6 @@
   "license": "ISC",
   "dependencies": {
     "@testing-library/jest-dom": "5.16.5",
-    "axios": "1.1.2",
     "jest-dom": "4.0.0",
     "lodash": "4.17.21",
     "prop-types": "15.8.1",

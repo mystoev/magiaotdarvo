@@ -1,12 +1,10 @@
 import React from 'react';
-import axios from 'axios';
 import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from 'react-query';
 
-import { useSendEmail } from './use-send-email';
-import { EMAIL_FILE } from './use-send-email';
+import { EMAIL_FILE, useSendEmail } from './use-send-email';
 
-jest.mock('axios');
+const response = (text) => ({ ok: true, status: 200, text: async () => text });
 
 describe('use-send-email', () => {
   const queryClient = new QueryClient();
@@ -24,7 +22,7 @@ describe('use-send-email', () => {
   afterAll(() => localStorage.clear());
 
   it('should send email', async () => {
-    axios.post.mockResolvedValueOnce({ data: 'dummy email sent' });
+    global.fetch = jest.fn().mockResolvedValueOnce(response('dummy email sent'));
     const mailParameters = {
       name: 'jest test',
       email: 'test mail',
@@ -37,21 +35,26 @@ describe('use-send-email', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(mockConsoleLog).toHaveBeenCalledWith('dummy email sent');
-    expect(axios.post).toHaveBeenCalledWith(EMAIL_FILE, {
-      key: 'test-value',
-      subject: `Запитване от ${mailParameters.name}`,
-      message: `
+    expect(global.fetch).toHaveBeenCalledWith(
+      EMAIL_FILE,
+      expect.objectContaining({
+        body: JSON.stringify({
+          key: 'test-value',
+          subject: `Запитване от ${mailParameters.name}`,
+          message: `
       --------
       Имейл: ${mailParameters.email}
       Телефон: ${mailParameters.phone} 
       --------
       ${mailParameters.message}
     `
-    });
+        })
+      })
+    );
   });
 
   it('should send email with productLink', async () => {
-    axios.post.mockResolvedValueOnce({ data: 'dummy email sent' });
+    global.fetch = jest.fn().mockResolvedValueOnce(response('dummy email sent'));
     const mailParameters = {
       name: 'jest test',
       email: 'test mail',
@@ -65,21 +68,26 @@ describe('use-send-email', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(mockConsoleLog).toHaveBeenCalledWith('dummy email sent');
-    expect(axios.post).toHaveBeenCalledWith(EMAIL_FILE, {
-      key: 'test-value',
-      subject: `Запитване от ${mailParameters.name}`,
-      message: `
+    expect(global.fetch).toHaveBeenCalledWith(
+      EMAIL_FILE,
+      expect.objectContaining({
+        body: JSON.stringify({
+          key: 'test-value',
+          subject: `Запитване от ${mailParameters.name}`,
+          message: `
       --------
       Имейл: ${mailParameters.email}
       Телефон: ${mailParameters.phone} ${`\n      Относно: ${mailParameters.productLink}`}
       --------
       ${mailParameters.message}
     `
-    });
+        })
+      })
+    );
   });
 
   it('should log error', async () => {
-    axios.post.mockImplementationOnce(() => {
+    global.fetch = jest.fn().mockImplementationOnce(() => {
       throw new Error('test error');
     });
     const { result } = renderHook(() => useSendEmail(), { wrapper });
@@ -92,7 +100,7 @@ describe('use-send-email', () => {
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    expect(axios.post).toHaveBeenCalled();
+    expect(global.fetch).toHaveBeenCalled();
     expect(mockConsoleLog).toHaveBeenCalledTimes(2);
     expect(mockConsoleLog).toHaveBeenCalledWith('ERROR SENDING EMAIL');
   });

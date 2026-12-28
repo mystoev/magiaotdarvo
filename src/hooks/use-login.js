@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import axios from 'axios';
+import { postJson } from './fetch';
 
 const LOGIN_FILE = 'login.php';
 
 export const login = async (user, password) => {
   try {
-    const { data } = await axios.post(LOGIN_FILE, { user, password });
+    const data = await postJson(LOGIN_FILE, { user, password });
     if (data) {
       localStorage.setItem('token', data);
       return data;

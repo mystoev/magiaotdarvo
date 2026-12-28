@@ -1,4 +1,4 @@
-import axios from 'axios';
+import { postJson } from './fetch';
 import { useMutation } from 'react-query';
 
 export const EMAIL_FILE = 'email.php';
@@ -17,7 +17,7 @@ const sendEmail = async ({ name, email, phone, message, productLink }) => {
   };
 
   try {
-    const { data } = await axios.post(EMAIL_FILE, payload);
+    const data = await postJson(EMAIL_FILE, payload);
     console.log(data);
   } catch (error) {
     console.log('ERROR SENDING EMAIL');
