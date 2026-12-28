@@ -3,15 +3,14 @@ import { useState } from 'react';
 export const ITEMS_PER_PAGE = 16;
 
 export const useProductsPaging = ({ items }) => {
-  const [itemOffset, setItemOffset] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
 
-  const currentItems = items && items.slice(itemOffset, itemOffset + ITEMS_PER_PAGE);
-  const pageCount = items ? Math.ceil(items.length / ITEMS_PER_PAGE) : 1;
+  const currentItems = items && items.slice(0, visibleCount);
+  const hasMore = Boolean(items && visibleCount < items.length);
 
-  const onPageClick = ({ selected }) => {
-    const newOffset = (selected * ITEMS_PER_PAGE) % items.length;
-    setItemOffset(newOffset);
+  const loadMore = () => {
+    setVisibleCount((count) => count + ITEMS_PER_PAGE);
   };
 
-  return { currentItems, pageCount, onPageClick };
+  return { currentItems, hasMore, loadMore };
 };

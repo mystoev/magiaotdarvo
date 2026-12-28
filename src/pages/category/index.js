@@ -5,7 +5,7 @@ import { useProducts } from '../../hooks';
 import { CATEGORIES_MAP } from '../../constants';
 import { PageHeader } from '../../components';
 import { Thumbnail } from './thumbnail';
-import { Pagination } from './pagination';
+import { LoadMore } from './pagination';
 import { ProductsList } from './products-list';
 import { useProductsPaging } from './use-products-paging';
 
@@ -14,13 +14,13 @@ const CategoryPage = () => {
   const { data } = useProducts({ categoryName: category });
 
   const items = data && data.map((d) => <Thumbnail key={d.folder} data={d} category={category} />);
-  const { currentItems, pageCount, onPageClick } = useProductsPaging({ items });
+  const { currentItems, hasMore, loadMore } = useProductsPaging({ items });
 
   return (
     <>
       <PageHeader title={CATEGORIES_MAP[category]} />
       <ProductsList>{currentItems}</ProductsList>
-      <Pagination pageCount={pageCount} onPageClick={onPageClick} />
+      <LoadMore hasMore={hasMore} onClick={loadMore} />
     </>
   );
 };

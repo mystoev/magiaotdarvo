@@ -1,70 +1,34 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import ReactPaginate from 'react-paginate';
 
 const PaginationContainer = styled.div`
   font-family: Verdana, Geneva, Tahoma, sans-serif;
   margin: 30px auto;
 
-  .pagination {
-    display: flex;
-    flex-direction: row;
-    gap: 20px;
-    flex-wrap: nowrap;
-    justify-content: center;
+  text-align: center;
 
-    li {
-      list-style-type: none;
-      border: 1px solid ${(props) => props.theme.colors.second};
-      border-radius: 5px;
-
-      &.disabled {
-        opacity: 0.5;
-
-        a {
-          cursor: default;
-        }
-      }
-
-      a {
-        color: ${(props) => props.theme.colors.second};
-        cursor: pointer;
-        padding: 20px;
-        line-height: 40px;
-      }
-    }
-  }
-
-  .active-page {
-    background-color: ${(props) => props.theme.colors.accent};
-
-    a {
-      cursor: default !important;
-      font-weight: bold;
-    }
+  button {
+    border: 0;
+    background: none;
+    color: ${(props) => props.theme.colors.second};
+    cursor: pointer;
+    font: inherit;
+    text-decoration: underline;
   }
 `;
 
-export const Pagination = ({ pageCount, onPageClick }) => {
+export const LoadMore = ({ hasMore, onClick }) => {
   return (
-    pageCount > 1 && (
+    hasMore && (
       <PaginationContainer>
-        <ReactPaginate
-          className="pagination"
-          activeClassName="active-page"
-          breakLabel="..."
-          nextLabel=">"
-          previousLabel="<"
-          pageCount={pageCount}
-          onPageChange={onPageClick}
-        />
+        <button type="button" onClick={onClick}>Зареди още</button>
       </PaginationContainer>
     )
   );
 };
 
-Pagination.propTypes = {
-  pageCount: PropTypes.number,
-  onPageClick: PropTypes.func
+LoadMore.propTypes = {
+  hasMore: PropTypes.bool,
+  onClick: PropTypes.func
 };
