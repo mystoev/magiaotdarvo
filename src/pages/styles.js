@@ -1,6 +1,6 @@
 import { createGlobalStyle } from 'styled-components';
 
-import Azbuki from '../../public/fonts/Azbuki-Regular.woff';
+import Azbuki from '../assets/Azbuki-Regular.woff';
 
 export const Styles = createGlobalStyle`
 * {

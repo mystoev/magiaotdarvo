@@ -5,7 +5,7 @@ import styled from 'styled-components';
 
 import { AccentBarSlim } from '../../components';
 import { imageHref } from '../../selectors/image';
-import { New } from '../../../public/images';
+import { New } from '../../assets';
 
 const CategoryLink = styled.div`
   text-align: center;

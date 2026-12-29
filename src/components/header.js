@@ -4,7 +4,7 @@ import styled from 'styled-components';
 import { Link } from 'react-router-dom';
 
 import { HeaderMenu } from './';
-import { Logo } from '../../public/images';
+import { Logo } from '../assets';
 
 const MenuHeader = styled.div`
   display: flex;

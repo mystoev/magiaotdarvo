@@ -8,7 +8,7 @@ import { ITEMS_PER_PAGE } from './use-products-paging';
 import { useProducts } from '../../hooks/use-products';
 import { renderWithTheme } from '../../../test/utils';
 
-jest.mock('../../../public/images', () => ({
+jest.mock('../../assets', () => ({
   New: ''
 }));
 jest.mock('react-router-dom', () => ({

@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 
-import { Menu } from '../../public/images';
+import { Menu } from '../assets';
 
 const MenuSmall = styled.div`
   display: none;

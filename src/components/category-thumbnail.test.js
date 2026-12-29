@@ -2,7 +2,7 @@ import React from 'react';
 import { renderWithTheme } from '../../test/utils';
 import { MemoryRouter as Router } from 'react-router-dom';
 
-import { Logo } from '../../public/images';
+import { Logo } from '../assets';
 import CategoryThumbnail from './category-thumbnail';
 
 describe('<CategoryThumbnail />', () => {

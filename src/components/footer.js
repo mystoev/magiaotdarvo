@@ -3,7 +3,7 @@ import { HashLink } from 'react-router-hash-link';
 import styled from 'styled-components';
 
 import { AccentBar, Copyright, SocialLink } from '.';
-import { FacebookIcon, InstagramIcon } from '../../public/images';
+import { FacebookIcon, InstagramIcon } from '../assets';
 
 const FooterContainer = styled.div`
   margin-top: auto;

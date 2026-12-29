@@ -7,10 +7,10 @@ The React application lives in `src/`, organized by pages, reusable components, 
 ## Build, Test, and Development Commands
 
 - `npm install` installs the Node dependencies.
-- `npm run dev` builds the app and starts the webpack development server.
+- `npm run dev` starts the Vite development server.
 - `npm run php` serves the built `dist/` directory on `localhost:8000`; run after building.
 - `npm run build` creates a development build in `dist/`.
-- `npm run build:prod` creates a production webpack build.
+- `npm run build:prod` creates a production Vite build.
 - `npm test` runs Jest; `npm run test:watch` runs Jest in watch mode with coverage.
 - `npm run lint` checks JavaScript with ESLint; `npm run format` formats JavaScript and JSON using Prettier.
 - `npm run generate:data` and `npm run generate:sql` regenerate the project data and SQL from `scripts/` metadata.

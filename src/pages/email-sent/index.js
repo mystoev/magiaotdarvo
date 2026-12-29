@@ -2,7 +2,7 @@ import React from 'react';
 import styled from 'styled-components';
 
 import { FAQ, PageHeader } from '../../components';
-import { CheckmarkIcon } from '../../../public/images';
+import { CheckmarkIcon } from '../../assets';
 
 const EmailSentContainer = styled.div`
   text-align: center;

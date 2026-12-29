@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import styled from 'styled-components';
 
-import { New } from '../../../public/images';
+import { New } from '../../assets';
 
 const UploadContainer = styled.div`
   display: inline-block;

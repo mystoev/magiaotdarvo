@@ -40,6 +40,8 @@ npm run php
 npm run dev
 ```
 
+`npm run build` creates a development build in `dist/`; `npm run build:prod` creates the production build.
+
 # Image modification guideliness
 
 ## To update cover images

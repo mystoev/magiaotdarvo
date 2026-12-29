@@ -2,7 +2,7 @@ import React from 'react';
 
 import { AboutContent } from './content';
 import { PageHeader, ImageSection } from '../../components';
-import { ChisselsImage } from '../../../public/images';
+import { ChisselsImage } from '../../assets';
 
 const About = () => (
   <>

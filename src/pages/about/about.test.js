@@ -3,7 +3,7 @@ import { renderWithTheme } from '../../../test/utils';
 
 import About from './';
 
-jest.mock('../../../public/images', () => ({ ChisselsImage: 'chissels-img' }));
+jest.mock('../../assets', () => ({ ChisselsImage: 'chissels-img' }));
 jest.mock('../../components/page-header', () => ({ title, description }) => (
   <div>
     {title} {description}

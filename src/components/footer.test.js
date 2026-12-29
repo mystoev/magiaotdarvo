@@ -9,7 +9,7 @@ jest.mock('react-router-dom', () => ({
   ...jest.requireActual('react-router-dom'),
   useNavigate: jest.fn()
 }));
-jest.mock('../../public/images', () => ({ FacebookIcon: 'fb-icon', InstagramIcon: 'insta-icon' }));
+jest.mock('../assets', () => ({ FacebookIcon: 'fb-icon', InstagramIcon: 'insta-icon' }));
 
 describe('<Footer />', () => {
   it('should render', () => {
