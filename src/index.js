@@ -9,7 +9,7 @@ import { theme } from './theme';
 const queryClient = new QueryClient();
 const router = createHashRouter(routes);
 const root = createRoot(document.getElementById('app'));
-
+//a
 root.render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>

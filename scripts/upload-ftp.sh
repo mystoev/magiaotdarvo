@@ -2,62 +2,90 @@
 set -euo pipefail
 
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-env_file="$script_dir/../.env"
+repo_dir=$(cd -- "$script_dir/.." && pwd)
+env_file="$repo_dir/.env"
+dist_dir="$repo_dir/dist"
 
-if [[ ! -r "$env_file" ]]; then
-  printf 'Cannot read FTP settings from %s\n' "$env_file" >&2
+if [[ ! -d "$dist_dir" ]]; then
+  printf 'Build directory not found: %s\n' "$dist_dir" >&2
   exit 1
 fi
 
-# The project .env uses shell-compatible KEY=value entries.
-set -a
-# shellcheck disable=SC1090
-source "$env_file"
-set +a
-
-host=${FTP_HOST:-}
-user=${FTP_USERNAME:-}
-password=${FTP_PASSWORD:-}
-
-usage() {
-  printf 'Usage: %s LOCAL_FILE [REMOTE_PATH]\n' "${0##*/}" >&2
-  printf 'FTP settings are read from the repository .env file.\n' >&2
-}
-
-if (($# < 1 || $# > 2)); then
-  usage
-  exit 2
+# Locally, load shell-compatible settings from .env. CI can provide them as
+# environment variables without creating a credentials file in the checkout.
+if [[ -r "$env_file" ]]; then
+  set -a
+  # shellcheck disable=SC1090
+  source "$env_file"
+  set +a
 fi
 
-source_file=$1
-if [[ ! -f "$source_file" || ! -r "$source_file" ]]; then
-  printf 'Cannot read file: %s\n' "$source_file" >&2
+export FTP_HOST=${FTP_HOST:-}
+export FTP_USERNAME=${FTP_USERNAME:-}
+export FTP_PASSWORD=${FTP_PASSWORD:-}
+if [[ -z "$FTP_HOST" || -z "$FTP_USERNAME" || -z "$FTP_PASSWORD" ]]; then
+  printf 'Set FTP_HOST, FTP_USERNAME, and FTP_PASSWORD in %s or the environment.\n' "$env_file" >&2
   exit 1
 fi
 
-remote_path=${2:-${source_file##*/}}
-if [[ -z "$remote_path" || "$remote_path" == */ ]]; then
-  printf 'Remote path must name a file.\n' >&2
-  exit 2
-fi
+python3 - "$dist_dir" <<'PY'
+import ftplib
+import os
+import sys
 
-if [[ -z "$host" || -z "$user" || -z "$password" ]]; then
-  printf 'Set FTP_HOST, FTP_USERNAME, and FTP_PASSWORD in %s.\n' "$env_file" >&2
-  exit 1
-fi
+host = os.environ["FTP_HOST"]
+username = os.environ["FTP_USERNAME"]
+password = os.environ["FTP_PASSWORD"]
+local_root = sys.argv[1]
+remote_root = "/public_html"
 
-netrc_file=$(mktemp)
-trap 'rm -f "$netrc_file"' EXIT
-chmod 600 "$netrc_file"
+ftp = ftplib.FTP(host, timeout=60)
+try:
+    ftp.login(username, password)
+    ftp.cwd("/")
+    for component in remote_root.strip("/").split("/"):
+        try:
+            ftp.cwd(component)
+        except ftplib.error_perm:
+            ftp.mkd(component)
+            ftp.cwd(component)
 
-# Escape netrc quoted-string characters before writing the temporary credentials file.
-escaped_password=${password//\\/\\\\}
-escaped_password=${escaped_password//\"/\\\"}
-printf 'machine %s login %s password "%s"\n' "$host" "$user" "$escaped_password" > "$netrc_file"
-unset password escaped_password
+    uploaded = 0
+    for current_dir, directories, filenames in os.walk(local_root):
+        directories[:] = sorted(directory for directory in directories if directory != "images")
+        filenames.sort()
+        relative_dir = os.path.relpath(current_dir, local_root)
+        if relative_dir != ".":
+            for component in relative_dir.split(os.sep):
+                try:
+                    ftp.cwd(component)
+                except ftplib.error_perm:
+                    ftp.mkd(component)
+                    ftp.cwd(component)
 
-encoded_path=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe="/"))' "$remote_path")
-curl --fail --show-error --ftp-pasv --netrc-file "$netrc_file" \
-  --upload-file "$source_file" "ftp://$host/$encoded_path"
+        for filename in filenames:
+            if filename == ".env":
+                continue
+            local_path = os.path.join(current_dir, filename)
+            if not os.path.isfile(local_path):
+                continue
+            remote_name = filename
+            if any(char in remote_name for char in "\r\n"):
+                raise ValueError(f"Unsupported filename: {local_path}")
 
-printf 'Uploaded %s to ftp://%s/%s\n' "$source_file" "$host" "$remote_path"
+            with open(local_path, "rb") as local_file:
+                ftp.storbinary(f"STOR {remote_name}", local_file)
+            uploaded += 1
+            print(f"Uploaded {os.path.relpath(local_path, local_root)}")
+
+        if relative_dir != ".":
+            for _ in relative_dir.split(os.sep):
+                ftp.cwd("..")
+
+    print(f"Done: uploaded {uploaded} files to {host}{remote_root}/")
+finally:
+    try:
+        ftp.quit()
+    except Exception:
+        ftp.close()
+PY
