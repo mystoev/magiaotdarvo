@@ -23,8 +23,13 @@ fi
 export FTP_HOST=${FTP_HOST:-}
 export FTP_USERNAME=${FTP_USERNAME:-}
 export FTP_PASSWORD=${FTP_PASSWORD:-}
-if [[ -z "$FTP_HOST" || -z "$FTP_USERNAME" || -z "$FTP_PASSWORD" ]]; then
-  printf 'Set FTP_HOST, FTP_USERNAME, and FTP_PASSWORD in %s or the environment.\n' "$env_file" >&2
+missing_settings=()
+[[ -n "$FTP_HOST" ]] || missing_settings+=(FTP_HOST)
+[[ -n "$FTP_USERNAME" ]] || missing_settings+=(FTP_USERNAME)
+[[ -n "$FTP_PASSWORD" ]] || missing_settings+=(FTP_PASSWORD)
+if ((${#missing_settings[@]})); then
+  printf 'Missing FTP setting(s): %s. Set them in %s or the environment.\n' \
+    "${missing_settings[*]}" "$env_file" >&2
   exit 1
 fi
 
