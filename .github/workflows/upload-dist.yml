@@ -1,6 +1,9 @@
 name: Upload dist to FTP
 
 on:
+  push:
+    branches:
+      - release
   workflow_dispatch:
 
 permissions:
