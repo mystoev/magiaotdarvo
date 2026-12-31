@@ -45,7 +45,10 @@ const copyExistingBuildFiles = (production) => ({
     };
 
     copyDirectory(path.join(root, 'src', 'php'), output);
-    fs.copyFileSync(path.join(root, 'src', '.env.local'), path.join(output, '.env'));
+    const localEnvFile = path.join(root, 'src', '.env.local');
+    if (fs.existsSync(localEnvFile)) {
+      fs.copyFileSync(localEnvFile, path.join(output, '.env'));
+    }
   }
 });
 
