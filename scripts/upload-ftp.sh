@@ -14,10 +14,17 @@ fi
 # Locally, load shell-compatible settings from .env. CI can provide them as
 # environment variables without creating a credentials file in the checkout.
 if [[ -r "$env_file" ]]; then
+  supplied_ftp_host=${FTP_HOST:-}
+  supplied_ftp_username=${FTP_USERNAME:-}
+  supplied_ftp_password=${FTP_PASSWORD:-}
   set -a
   # shellcheck disable=SC1090
   source "$env_file"
   set +a
+  FTP_HOST=${supplied_ftp_host:-${FTP_HOST:-}}
+  FTP_USERNAME=${supplied_ftp_username:-${FTP_USERNAME:-}}
+  FTP_PASSWORD=${supplied_ftp_password:-${FTP_PASSWORD:-}}
+  unset supplied_ftp_host supplied_ftp_username supplied_ftp_password
 fi
 
 export FTP_HOST=${FTP_HOST:-}
