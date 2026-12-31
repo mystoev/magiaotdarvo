@@ -6,6 +6,7 @@ export const Styles = createGlobalStyle`
 * {
   margin: 0;
   padding: 0;
+  box-sizing: border-box;
 }
 
 html,
@@ -15,6 +16,8 @@ body {
   background-color: ${(props) => props.theme.colors.main};
   color: ${(props) => props.theme.colors.second};
   height: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 #app {

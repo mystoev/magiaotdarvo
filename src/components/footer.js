@@ -21,6 +21,13 @@ const FooterStyled = styled.div`
   justify-content: center;
   justify-content: space-evenly;
   background-color: ${(props) => props.theme.colors.second};
+
+  @media only screen and (max-width: 768px) {
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+    padding: 24px 16px;
+  }
 `;
 
 const FooterSection = styled.div`
@@ -47,6 +54,7 @@ const FooterSection = styled.div`
   @media only screen and (max-width: 768px) {
     align-items: center;
     text-align: center;
+    width: 100%;
   }
 `;
 
